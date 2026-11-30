@@ -3,101 +3,194 @@
   "type": "device",
   "name": "CP / Metro de Lisboa",
   "description": {
-    "en": "Transports portugais",
-    "fr": "Intégration CP / Metro de Lisboa pour Gladys Assistant.",
-    "de": "CP / Metro de Lisboa-Integration für Gladys Assistant.",
-    "es": "Integración de CP / Metro de Lisboa para Gladys Assistant."
+    "en": "Lisbon Metro line status and live CP train departures in Gladys.",
+    "fr": "État des lignes du métro de Lisbonne et départs des trains CP en temps réel.",
+    "de": "Status der Lissabonner Metrolinien und CP-Zugabfahrten in Echtzeit.",
+    "es": "Estado de las líneas del metro de Lisboa y salidas de trenes CP en tiempo real."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-cp-metro-de-lisboa:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-cp-metro-de-lisboa/main/cover.png",
   "categories": ["transport"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
+  "countries": ["PT"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "No account needed: the integration reads the public status of the Metro de Lisboa lines and the live departures boards of Infraestruturas de Portugal, which carry the CP trains. Use the \"Search a CP station\" button to find the name or id of your station.",
+        "fr": "Aucun compte nécessaire : l'intégration lit l'état public des lignes du Metro de Lisboa et les tableaux de départs en temps réel d'Infraestruturas de Portugal, qui portent les trains CP. Utilisez le bouton « Rechercher une gare CP » pour trouver le nom ou l'identifiant de votre gare.",
+        "de": "Kein Konto nötig: Die Integration liest den öffentlichen Status der Linien der Metro de Lisboa und die Echtzeit-Abfahrtstafeln von Infraestruturas de Portugal mit den CP-Zügen. Mit der Schaltfläche „CP-Bahnhof suchen“ finden Sie Namen oder ID Ihres Bahnhofs.",
+        "es": "No hace falta cuenta: la integración lee el estado público de las líneas del Metro de Lisboa y los paneles de salidas en tiempo real de Infraestruturas de Portugal, que incluyen los trenes de CP. Use el botón «Buscar una estación de CP» para encontrar el nombre o el id de su estación."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.metrolisboa.pt",
+          "label": {
+            "en": "Metro de Lisboa",
+            "fr": "Metro de Lisboa",
+            "de": "Metro de Lisboa",
+            "es": "Metro de Lisboa"
+          }
+        },
+        {
+          "url": "https://www.infraestruturasdeportugal.pt/negocios-e-servicos/horarios",
+          "label": {
+            "en": "Live train times (IP)",
+            "fr": "Horaires des trains en direct (IP)",
+            "de": "Zugzeiten live (IP)",
+            "es": "Horarios de trenes en directo (IP)"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "metro_enabled",
+      "type": "boolean",
+      "label": {
+        "en": "Follow the Metro de Lisboa",
+        "fr": "Suivre le Metro de Lisboa",
+        "de": "Metro de Lisboa verfolgen",
+        "es": "Seguir el Metro de Lisboa"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "Creates a device with the service status of the yellow, blue, green and red lines.",
+        "fr": "Crée un appareil avec l'état du service des lignes jaune, bleue, verte et rouge.",
+        "de": "Erstellt ein Gerät mit dem Betriebsstatus der gelben, blauen, grünen und roten Linie.",
+        "es": "Crea un dispositivo con el estado del servicio de las líneas amarilla, azul, verde y roja."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": true
+    },
+    {
+      "key": "cp_stations",
+      "type": "string",
+      "label": {
+        "en": "CP stations",
+        "fr": "Gares CP",
+        "de": "CP-Bahnhöfe",
+        "es": "Estaciones de CP"
+      },
+      "description": {
+        "en": "Station names or 7-digit ids, separated by commas (5 at most). One device per station.",
+        "fr": "Noms de gares ou identifiants à 7 chiffres, séparés par des virgules (5 au plus). Un appareil par gare.",
+        "de": "Bahnhofsnamen oder 7-stellige IDs, durch Kommas getrennt (höchstens 5). Ein Gerät pro Bahnhof.",
+        "es": "Nombres de estaciones o ids de 7 cifras, separados por comas (5 como máximo). Un dispositivo por estación."
+      },
+      "placeholder": {
+        "en": "e.g. Lisboa-Oriente, Sintra",
+        "fr": "ex. Lisboa-Oriente, Sintra",
+        "de": "z. B. Lisboa-Oriente, Sintra",
+        "es": "p. ej. Lisboa-Oriente, Sintra"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "cp_window_minutes",
+      "type": "number",
+      "label": {
+        "en": "Departures window (min)",
+        "fr": "Fenêtre des départs (min)",
+        "de": "Abfahrtsfenster (Min.)",
+        "es": "Ventana de salidas (min)"
+      },
+      "description": {
+        "en": "How far ahead the departures boards look, in minutes.",
+        "fr": "Jusqu'où regardent les tableaux de départs, en minutes.",
+        "de": "Wie weit die Abfahrtstafeln vorausschauen, in Minuten.",
+        "es": "Hasta dónde miran los paneles de salidas, en minutos."
+      },
+      "required": false,
+      "default": 120,
+      "min": 30,
+      "max": 360
+    },
+    {
+      "key": "delay_threshold",
+      "type": "number",
+      "label": {
+        "en": "Delay alert from (min)",
+        "fr": "Alerte de retard dès (min)",
+        "de": "Verspätungsalarm ab (Min.)",
+        "es": "Alerta de retraso desde (min)"
+      },
+      "description": {
+        "en": "A train late by at least this many minutes fires the \"Train delayed\" scene trigger.",
+        "fr": "Un train en retard d'au moins ce nombre de minutes déclenche « Train en retard » dans les scènes.",
+        "de": "Ein Zug mit mindestens so vielen Minuten Verspätung löst den Szenen-Auslöser „Zug verspätet“ aus.",
+        "es": "Un tren con al menos estos minutos de retraso dispara el desencadenante «Tren con retraso»."
+      },
+      "required": false,
+      "default": 5,
+      "min": 1,
+      "max": 120
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the Metro status and the departures are read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture de l'état du métro et des départs, en secondes (une minute minimum).",
+        "de": "Wie oft Metrostatus und Abfahrten gelesen werden, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura del estado del metro y de las salidas, en segundos (un minuto mínimo)."
       },
       "required": false,
-      "default": 300,
+      "default": 120,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 60
     },
     {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "search_station",
+      "label": {
+        "en": "Search a CP station",
+        "fr": "Rechercher une gare CP",
+        "de": "CP-Bahnhof suchen",
+        "es": "Buscar una estación de CP"
+      },
+      "timeout_seconds": 20,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "key": "query",
+          "type": "string",
+          "label": {
+            "en": "Station name",
+            "fr": "Nom de la gare",
+            "de": "Bahnhofsname",
+            "es": "Nombre de la estación"
+          },
+          "placeholder": {
+            "en": "e.g. Oriente",
+            "fr": "ex. Oriente",
+            "de": "z. B. Oriente",
+            "es": "p. ej. Oriente"
+          },
           "required": true
         }
       ]
@@ -105,75 +198,534 @@
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "metro_line_disrupted",
+      "label": {
+        "en": "Metro line disrupted",
+        "fr": "Ligne de métro perturbée",
+        "de": "Metrolinie gestört",
+        "es": "Línea de metro con incidencias"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A Metro de Lisboa line leaves normal service (delays, interruption...).",
+        "fr": "Une ligne du Metro de Lisboa quitte le service normal (retards, interruption...).",
+        "de": "Eine Linie der Metro de Lisboa verlässt den Normalbetrieb (Verspätungen, Unterbrechung...).",
+        "es": "Una línea del Metro de Lisboa deja el servicio normal (retrasos, interrupción...)."
+      },
+      "fields": [
+        {
+          "key": "line",
+          "type": "multi_select",
+          "label": { "en": "Lines", "fr": "Lignes", "de": "Linien", "es": "Líneas" },
+          "options": [
+            {
+              "value": "amarela",
+              "label": {
+                "en": "Yellow line",
+                "fr": "Ligne jaune",
+                "de": "Gelbe Linie",
+                "es": "Línea amarilla"
+              }
+            },
+            {
+              "value": "azul",
+              "label": {
+                "en": "Blue line",
+                "fr": "Ligne bleue",
+                "de": "Blaue Linie",
+                "es": "Línea azul"
+              }
+            },
+            {
+              "value": "verde",
+              "label": {
+                "en": "Green line",
+                "fr": "Ligne verte",
+                "de": "Grüne Linie",
+                "es": "Línea verde"
+              }
+            },
+            {
+              "value": "vermelha",
+              "label": {
+                "en": "Red line",
+                "fr": "Ligne rouge",
+                "de": "Rote Linie",
+                "es": "Línea roja"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "line",
+          "type": "string",
+          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" }
+        },
+        {
+          "key": "line_name",
+          "type": "string",
+          "label": {
+            "en": "Line name",
+            "fr": "Nom de la ligne",
+            "de": "Linienname",
+            "es": "Nombre de la línea"
+          }
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "Operator message",
+            "fr": "Message de l'exploitant",
+            "de": "Meldung des Betreibers",
+            "es": "Mensaje del operador"
+          }
+        }
+      ]
+    },
+    {
+      "key": "metro_line_restored",
+      "label": {
+        "en": "Metro line back to normal",
+        "fr": "Ligne de métro rétablie",
+        "de": "Metrolinie wieder normal",
+        "es": "Línea de metro restablecida"
+      },
+      "description": {
+        "en": "A disrupted Metro de Lisboa line is back to normal service.",
+        "fr": "Une ligne perturbée du Metro de Lisboa retrouve un service normal.",
+        "de": "Eine gestörte Linie der Metro de Lisboa fährt wieder normal.",
+        "es": "Una línea con incidencias del Metro de Lisboa vuelve al servicio normal."
+      },
+      "fields": [
+        {
+          "key": "line",
+          "type": "multi_select",
+          "label": { "en": "Lines", "fr": "Lignes", "de": "Linien", "es": "Líneas" },
+          "options": [
+            {
+              "value": "amarela",
+              "label": {
+                "en": "Yellow line",
+                "fr": "Ligne jaune",
+                "de": "Gelbe Linie",
+                "es": "Línea amarilla"
+              }
+            },
+            {
+              "value": "azul",
+              "label": {
+                "en": "Blue line",
+                "fr": "Ligne bleue",
+                "de": "Blaue Linie",
+                "es": "Línea azul"
+              }
+            },
+            {
+              "value": "verde",
+              "label": {
+                "en": "Green line",
+                "fr": "Ligne verte",
+                "de": "Grüne Linie",
+                "es": "Línea verde"
+              }
+            },
+            {
+              "value": "vermelha",
+              "label": {
+                "en": "Red line",
+                "fr": "Ligne rouge",
+                "de": "Rote Linie",
+                "es": "Línea roja"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "line",
+          "type": "string",
+          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" }
+        },
+        {
+          "key": "line_name",
+          "type": "string",
+          "label": {
+            "en": "Line name",
+            "fr": "Nom de la ligne",
+            "de": "Linienname",
+            "es": "Nombre de la línea"
+          }
+        }
+      ]
+    },
+    {
+      "key": "train_delayed",
+      "label": {
+        "en": "Train delayed",
+        "fr": "Train en retard",
+        "de": "Zug verspätet",
+        "es": "Tren con retraso"
+      },
+      "description": {
+        "en": "A train calling at a followed CP station is late by at least the configured delay.",
+        "fr": "Un train desservant une gare CP suivie a au moins le retard configuré.",
+        "de": "Ein Zug an einem verfolgten CP-Bahnhof hat mindestens die eingestellte Verspätung.",
+        "es": "Un tren que para en una estación de CP seguida lleva al menos el retraso configurado."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": { "en": "Station", "fr": "Gare", "de": "Bahnhof", "es": "Estación" }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "station_name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": { "en": "Station", "fr": "Gare", "de": "Bahnhof", "es": "Estación" }
+        },
+        {
+          "key": "train_number",
+          "type": "number",
+          "label": {
+            "en": "Train number",
+            "fr": "Numéro du train",
+            "de": "Zugnummer",
+            "es": "Número del tren"
+          }
+        },
+        {
+          "key": "service",
+          "type": "string",
+          "label": { "en": "Service", "fr": "Service", "de": "Zugart", "es": "Servicio" }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": { "en": "Destination", "fr": "Destination", "de": "Ziel", "es": "Destino" }
+        },
+        {
+          "key": "scheduled_time",
+          "type": "string",
+          "label": {
+            "en": "Scheduled time",
+            "fr": "Heure prévue",
+            "de": "Planmäßige Zeit",
+            "es": "Hora prevista"
+          }
+        },
+        {
+          "key": "delay",
+          "type": "number",
+          "label": {
+            "en": "Delay (min)",
+            "fr": "Retard (min)",
+            "de": "Verspätung (Min.)",
+            "es": "Retraso (min)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "train_cancelled",
+      "label": {
+        "en": "Train cancelled",
+        "fr": "Train supprimé",
+        "de": "Zug ausgefallen",
+        "es": "Tren suprimido"
+      },
+      "description": {
+        "en": "A train expected at a followed CP station is cancelled.",
+        "fr": "Un train attendu dans une gare CP suivie est supprimé.",
+        "de": "Ein an einem verfolgten CP-Bahnhof erwarteter Zug fällt aus.",
+        "es": "Un tren esperado en una estación de CP seguida queda suprimido."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Station", "fr": "Gare", "de": "Bahnhof", "es": "Estación" }
+        }
+      ],
+      "variables": [
+        {
+          "key": "station_name",
+          "type": "string",
+          "label": { "en": "Station", "fr": "Gare", "de": "Bahnhof", "es": "Estación" }
+        },
+        {
+          "key": "train_number",
+          "type": "number",
+          "label": {
+            "en": "Train number",
+            "fr": "Numéro du train",
+            "de": "Zugnummer",
+            "es": "Número del tren"
+          }
+        },
+        {
+          "key": "service",
+          "type": "string",
+          "label": { "en": "Service", "fr": "Service", "de": "Zugart", "es": "Servicio" }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": { "en": "Destination", "fr": "Destination", "de": "Ziel", "es": "Destino" }
+        },
+        {
+          "key": "scheduled_time",
+          "type": "string",
+          "label": {
+            "en": "Scheduled time",
+            "fr": "Heure prévue",
+            "de": "Planmäßige Zeit",
+            "es": "Hora prevista"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "get_metro_line_status",
+      "label": {
+        "en": "Get a Metro line status",
+        "fr": "Lire l'état d'une ligne de métro",
+        "de": "Status einer Metrolinie abrufen",
+        "es": "Consultar el estado de una línea de metro"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Reads the live status of a Metro de Lisboa line.",
+        "fr": "Lit l'état en direct d'une ligne du Metro de Lisboa.",
+        "de": "Liest den aktuellen Status einer Linie der Metro de Lisboa.",
+        "es": "Lee el estado en directo de una línea del Metro de Lisboa."
+      },
+      "timeout_seconds": 20,
       "fields": [
         {
-          "key": "device",
+          "key": "line",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" },
+          "required": true,
+          "options": [
+            {
+              "value": "amarela",
+              "label": {
+                "en": "Yellow line",
+                "fr": "Ligne jaune",
+                "de": "Gelbe Linie",
+                "es": "Línea amarilla"
+              }
+            },
+            {
+              "value": "azul",
+              "label": {
+                "en": "Blue line",
+                "fr": "Ligne bleue",
+                "de": "Blaue Linie",
+                "es": "Línea azul"
+              }
+            },
+            {
+              "value": "verde",
+              "label": {
+                "en": "Green line",
+                "fr": "Ligne verte",
+                "de": "Grüne Linie",
+                "es": "Línea verde"
+              }
+            },
+            {
+              "value": "vermelha",
+              "label": {
+                "en": "Red line",
+                "fr": "Ligne rouge",
+                "de": "Rote Linie",
+                "es": "Línea roja"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "disrupted",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Disrupted",
+            "fr": "Perturbée",
+            "de": "Gestört",
+            "es": "Con incidencias"
+          }
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "Operator message",
+            "fr": "Message de l'exploitant",
+            "de": "Meldung des Betreibers",
+            "es": "Mensaje del operador"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_next_train",
+      "label": {
+        "en": "Get the next CP train",
+        "fr": "Trouver le prochain train CP",
+        "de": "Nächsten CP-Zug abrufen",
+        "es": "Consultar el próximo tren de CP"
+      },
+      "description": {
+        "en": "Reads the live departures board of a station, optionally towards a destination.",
+        "fr": "Lit le tableau des départs en direct d'une gare, éventuellement vers une destination.",
+        "de": "Liest die Live-Abfahrtstafel eines Bahnhofs, optional Richtung eines Ziels.",
+        "es": "Lee el panel de salidas en directo de una estación, opcionalmente hacia un destino."
+      },
+      "timeout_seconds": 20,
+      "fields": [
+        {
+          "key": "station",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Station", "fr": "Gare", "de": "Bahnhof", "es": "Estación" },
+          "required": true
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": {
+            "en": "Destination (optional)",
+            "fr": "Destination (facultatif)",
+            "de": "Ziel (optional)",
+            "es": "Destino (opcional)"
+          },
+          "placeholder": {
+            "en": "e.g. Sintra",
+            "fr": "ex. Sintra",
+            "de": "z. B. Sintra",
+            "es": "p. ej. Sintra"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "found",
+          "type": "boolean",
+          "label": {
+            "en": "Train found",
+            "fr": "Train trouvé",
+            "de": "Zug gefunden",
+            "es": "Tren encontrado"
+          }
+        },
+        {
+          "key": "train_number",
+          "type": "number",
+          "label": {
+            "en": "Train number",
+            "fr": "Numéro du train",
+            "de": "Zugnummer",
+            "es": "Número del tren"
+          }
+        },
+        {
+          "key": "service",
+          "type": "string",
+          "label": { "en": "Service", "fr": "Service", "de": "Zugart", "es": "Servicio" }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": { "en": "Destination", "fr": "Destination", "de": "Ziel", "es": "Destino" }
+        },
+        {
+          "key": "scheduled_time",
+          "type": "string",
+          "label": {
+            "en": "Scheduled time",
+            "fr": "Heure prévue",
+            "de": "Planmäßige Zeit",
+            "es": "Hora prevista"
+          }
+        },
+        {
+          "key": "minutes",
+          "type": "number",
+          "label": {
+            "en": "Leaves in (min)",
+            "fr": "Part dans (min)",
+            "de": "Fährt in (Min.)",
+            "es": "Sale en (min)"
+          }
+        },
+        {
+          "key": "delay",
+          "type": "number",
+          "label": {
+            "en": "Delay (min)",
+            "fr": "Retard (min)",
+            "de": "Verspätung (Min.)",
+            "es": "Retraso (min)"
+          }
+        },
+        {
+          "key": "cancelled_count",
+          "type": "number",
+          "label": {
+            "en": "Cancelled trains",
+            "fr": "Trains supprimés",
+            "de": "Ausgefallene Züge",
+            "es": "Trenes suprimidos"
+          }
+        },
+        {
+          "key": "summary",
+          "type": "string",
+          "label": { "en": "Summary", "fr": "Résumé", "de": "Zusammenfassung", "es": "Resumen" }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "transport_status",
+      "label": {
+        "en": "Lisbon transport",
+        "fr": "Transports de Lisbonne",
+        "de": "Verkehr in Lissabon",
+        "es": "Transporte de Lisboa"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Next trains of a CP station and the status of the four Metro lines.",
+        "fr": "Prochains trains d'une gare CP et état des quatre lignes du métro.",
+        "de": "Nächste Züge eines CP-Bahnhofs und Status der vier Metrolinien.",
+        "es": "Próximos trenes de una estación de CP y estado de las cuatro líneas de metro."
+      },
+      "icon": "navigation",
+      "action_timeout_seconds": 60,
+      "settings": [
+        {
+          "key": "station",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "CP station",
+            "fr": "Gare CP",
+            "de": "CP-Bahnhof",
+            "es": "Estación de CP"
+          }
+        }
+      ]
     }
   ]
 }

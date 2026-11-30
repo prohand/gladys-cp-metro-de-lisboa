@@ -17,7 +17,7 @@ its only runtime dependency. It started from the official JavaScript template.
 npm install
 npm test                                  # node --test, the built-in runner
 node --test test/devices.test.js          # one file
-node --test --test-name-pattern "plug"    # tests whose name matches
+node --test --test-name-pattern "train"   # tests whose name matches
 npm run lint                              # ESLint
 npm run format:check                      # Prettier, as the CI runs it
 npm run format                            # Prettier, fix in place
@@ -31,15 +31,22 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+index.js                          entry point: creates the SDK client, registers, connects
+src/app.js                        SDK wiring: every handler, registered before connect()
+src/devices/index.js              registry of the device blueprints
+src/devices/metroNetwork.js       Metro de Lisboa device (4 lines: disruption + status)
+src/devices/cpStation.js          one device per CP station (next train, delay, summary)
+src/monitor.js                    refresh loop: states, scene triggers, widget snapshot
+src/metro.js                      Metro de Lisboa status driver
+src/cp.js                         CP departures driver (Infraestruturas de Portugal boards)
+src/stations.js                   resolves the configured station names/ids
+src/http.js                       JSON client (timeout, User-Agent, errors)
+src/actions.js                    manifest `actions` handlers (Configuration screen)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
+docs/en.md, fr.md, de.md, es.md   user documentation, re-hosted by Gladys (mandatory)
 test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
