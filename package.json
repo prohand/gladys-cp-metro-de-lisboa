@@ -2,7 +2,7 @@
   "name": "gladys-cp-metro-de-lisboa",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Gladys Assistant integration: Metro de Lisboa line status and live CP train departures.",
   "type": "module",
   "main": "index.js",
   "scripts": {

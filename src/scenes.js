@@ -1,41 +1,62 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
+// Scene actions (manifest `scene_actions`, SDK v0.14+, Gladys 5.1+).
 //
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
+// Both actions READ the services live and return outputs the following actions
+// of the scene can use ("send me a message if the blue line is disrupted",
+// "tell me when the next train to Sintra leaves"). They never feed the refresh
+// loop: an action must never fire a scene event, a scene bound to that event
+// would loop through the integration.
 //
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// Scene TRIGGERS are fired by the refresh loop, see src/monitor.js.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { fetchMetroStatus, findMetroLine } from './metro.js';
+import { fetchDepartures, normalizeName, trainSummary } from './cp.js';
+import { cpStation } from './devices/index.js';
 
 const logger = createLogger({ name: 'scenes' });
 
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async get_metro_line_status(_gladys, { fields }) {
+    const line = findMetroLine(fields.line);
+    if (!line) {
+      throw new Error(`Unknown Metro line: ${fields.line}`);
+    }
+    logger.info(`Scene action get_metro_line_status <- ${line.key}`);
+    const { lines } = await fetchMetroStatus();
+    const status = lines.find((known) => known.key === line.key);
+    return { disrupted: status.disrupted, status: status.status };
+  },
+
+  async get_next_train(gladys, { fields, config }) {
+    const stationId = cpStation.stationIdOf(gladys, fields.station);
+    if (!stationId) {
+      throw new Error('Choose a CP station device');
+    }
+    logger.info(`Scene action get_next_train <- ${stationId}`);
+    const { trains } = await fetchDepartures(stationId, {
+      windowMinutes: config.cp_window_minutes,
+    });
+    const wanted = normalizeName(fields.destination);
+    const matching = wanted
+      ? trains.filter((train) => normalizeName(train.destination).includes(wanted))
+      : trains;
+    const next = matching.find((train) => !train.cancelled);
+    const cancelled = matching.filter((train) => train.cancelled).length;
+    if (!next) {
+      return { found: false, cancelled_count: cancelled };
+    }
+    return {
+      found: true,
+      train_number: next.trainNumber,
+      service: next.service,
+      destination: next.destination,
+      scheduled_time: next.scheduledTime,
+      minutes: next.minutes,
+      delay: next.delay,
+      cancelled_count: cancelled,
+      summary: trainSummary(next),
+    };
   },
 };
