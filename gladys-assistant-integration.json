@@ -8,8 +8,8 @@
     "de": "Status der Lissabonner Metrolinien und CP-Zugabfahrten in Echtzeit.",
     "es": "Estado de las líneas del metro de Lisboa y salidas de trenes CP en tiempo real."
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/prohand/gladys-cp-metro-de-lisboa:1.0.0",
+  "version": "1.1.0",
+  "docker_image": "ghcr.io/prohand/gladys-cp-metro-de-lisboa:1.1.0",
   "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-cp-metro-de-lisboa/main/cover.png",
   "categories": ["transport"],
@@ -215,7 +215,12 @@
         {
           "key": "line",
           "type": "multi_select",
-          "label": { "en": "Lines", "fr": "Lignes", "de": "Linien", "es": "Líneas" },
+          "label": {
+            "en": "Lines",
+            "fr": "Lignes",
+            "de": "Linien",
+            "es": "Líneas"
+          },
           "options": [
             {
               "value": "amarela",
@@ -260,7 +265,12 @@
         {
           "key": "line",
           "type": "string",
-          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" }
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
         },
         {
           "key": "line_name",
@@ -302,7 +312,12 @@
         {
           "key": "line",
           "type": "multi_select",
-          "label": { "en": "Lines", "fr": "Lignes", "de": "Linien", "es": "Líneas" },
+          "label": {
+            "en": "Lines",
+            "fr": "Lignes",
+            "de": "Linien",
+            "es": "Líneas"
+          },
           "options": [
             {
               "value": "amarela",
@@ -347,7 +362,12 @@
         {
           "key": "line",
           "type": "string",
-          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" }
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
         },
         {
           "key": "line_name",
@@ -380,14 +400,24 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Station", "fr": "Gare", "de": "Bahnhof", "es": "Estación" }
+          "label": {
+            "en": "Station",
+            "fr": "Gare",
+            "de": "Bahnhof",
+            "es": "Estación"
+          }
         }
       ],
       "variables": [
         {
           "key": "station_name",
           "type": "string",
-          "label": { "en": "Station", "fr": "Gare", "de": "Bahnhof", "es": "Estación" }
+          "label": {
+            "en": "Station",
+            "fr": "Gare",
+            "de": "Bahnhof",
+            "es": "Estación"
+          }
         },
         {
           "key": "train_number",
@@ -402,12 +432,22 @@
         {
           "key": "service",
           "type": "string",
-          "label": { "en": "Service", "fr": "Service", "de": "Zugart", "es": "Servicio" }
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Zugart",
+            "es": "Servicio"
+          }
         },
         {
           "key": "destination",
           "type": "string",
-          "label": { "en": "Destination", "fr": "Destination", "de": "Ziel", "es": "Destino" }
+          "label": {
+            "en": "Destination",
+            "fr": "Destination",
+            "de": "Ziel",
+            "es": "Destino"
+          }
         },
         {
           "key": "scheduled_time",
@@ -450,14 +490,24 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Station", "fr": "Gare", "de": "Bahnhof", "es": "Estación" }
+          "label": {
+            "en": "Station",
+            "fr": "Gare",
+            "de": "Bahnhof",
+            "es": "Estación"
+          }
         }
       ],
       "variables": [
         {
           "key": "station_name",
           "type": "string",
-          "label": { "en": "Station", "fr": "Gare", "de": "Bahnhof", "es": "Estación" }
+          "label": {
+            "en": "Station",
+            "fr": "Gare",
+            "de": "Bahnhof",
+            "es": "Estación"
+          }
         },
         {
           "key": "train_number",
@@ -472,12 +522,22 @@
         {
           "key": "service",
           "type": "string",
-          "label": { "en": "Service", "fr": "Service", "de": "Zugart", "es": "Servicio" }
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Zugart",
+            "es": "Servicio"
+          }
         },
         {
           "key": "destination",
           "type": "string",
-          "label": { "en": "Destination", "fr": "Destination", "de": "Ziel", "es": "Destino" }
+          "label": {
+            "en": "Destination",
+            "fr": "Destination",
+            "de": "Ziel",
+            "es": "Destino"
+          }
         },
         {
           "key": "scheduled_time",
@@ -512,7 +572,12 @@
         {
           "key": "line",
           "type": "select",
-          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" },
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          },
           "required": true,
           "options": [
             {
@@ -597,7 +662,12 @@
           "key": "station",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Station", "fr": "Gare", "de": "Bahnhof", "es": "Estación" },
+          "label": {
+            "en": "Station",
+            "fr": "Gare",
+            "de": "Bahnhof",
+            "es": "Estación"
+          },
           "required": true
         },
         {
@@ -641,12 +711,22 @@
         {
           "key": "service",
           "type": "string",
-          "label": { "en": "Service", "fr": "Service", "de": "Zugart", "es": "Servicio" }
+          "label": {
+            "en": "Service",
+            "fr": "Service",
+            "de": "Zugart",
+            "es": "Servicio"
+          }
         },
         {
           "key": "destination",
           "type": "string",
-          "label": { "en": "Destination", "fr": "Destination", "de": "Ziel", "es": "Destino" }
+          "label": {
+            "en": "Destination",
+            "fr": "Destination",
+            "de": "Ziel",
+            "es": "Destino"
+          }
         },
         {
           "key": "scheduled_time",
@@ -691,7 +771,12 @@
         {
           "key": "summary",
           "type": "string",
-          "label": { "en": "Summary", "fr": "Résumé", "de": "Zusammenfassung", "es": "Resumen" }
+          "label": {
+            "en": "Summary",
+            "fr": "Résumé",
+            "de": "Zusammenfassung",
+            "es": "Resumen"
+          }
         }
       ]
     }

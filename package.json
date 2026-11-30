@@ -1,6 +1,6 @@
 {
   "name": "gladys-cp-metro-de-lisboa",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Gladys Assistant integration: Metro de Lisboa line status and live CP train departures.",
   "type": "module",
